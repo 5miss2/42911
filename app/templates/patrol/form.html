@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '添加' if not route else '编辑' }}巡查路线 - 森林防火巡查系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h1 class="h3 mb-0 text-gray-800">
+            {{ '添加' if not route else '编辑' }}巡查路线
+        </h1>
+        <p class="text-muted">
+            {{ '添加新的巡查路线信息' if not route else '编辑现有巡查路线信息' }}
+        </p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fa fa-route"></i> 路线信息
+                </h6>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('patrol.add' if not route else 'patrol.edit', route_id=route.id if route else None) }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.name.label(class="form-label") }}
+                                {{ form.name(class="form-control", placeholder="请输入路线名称") }}
+                                {% if form.name.errors %}
+                                    {% for error in form.name.errors %}
+                                        <small class="text-danger">{{ error }}</small>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.code.label(class="form-label") }}
+                                {{ form.code(class="form-control", placeholder="请输入路线编号") }}
+                                {% if form.code.errors %}
+                                    {% for error in form.code.errors %}
+                                        <small class="text-danger">{{ error }}</small>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.estimated_duration.label(class="form-label") }}
+                        {{ form.estimated_duration(class="form-control", placeholder="请输入预计时长（分钟）") }}
+                        <small class="text-muted">可选，预计完成这条路线的巡查时间</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.description.label(class="form-label") }}
+                        {{ form.description(class="form-control", rows=4, placeholder="请输入路线描述信息") }}
+                    </div>
+                    
+                    <div class="form-group form-check">
+                        {{ form.is_active(class="form-check-input") }}
+                        {{ form.is_active.label(class="form-check-label") }}
+                    </div>
+                    
+                    <div class="action-buttons">
+                        {{ form.submit(class="btn btn-primary") }}
+                        <a href="{{ url_for('patrol.list') }}" class="btn btn-secondary">
+                            <i class="fa fa-arrow-left"></i> 返回
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

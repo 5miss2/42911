@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}审批报告 - 森林防火巡查系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h3 mb-0 text-gray-800">审批报告</h1>
+        <p class="text-muted">审批巡查报告</p>
+    </div>
+    <div class="col-md-4 text-right">
+        <a href="{{ url_for('report.detail', report_id=report.id) }}" class="btn btn-secondary">
+            <i class="fa fa-arrow-left"></i> 返回详情
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fa fa-file-text"></i> 报告信息
+                </h6>
+            </div>
+            <div class="card-body detail-view">
+                <div class="row">
+                    <div class="col-sm-4 label">标题</div>
+                    <div class="col-sm-8 value">{{ report.title }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 label">提交人</div>
+                    <div class="col-sm-8 value">{{ report.user.real_name or report.user.username }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 label">提交时间</div>
+                    <div class="col-sm-8 value">{{ report.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                </div>
+
+                <hr>
+
+                <h6 class="font-weight-bold text-primary">报告内容</h6>
+                <div class="mt-2">{{ report.content or '-' }}</div>
+
+                {% if report.issues_found %}
+                <hr>
+                <h6 class="font-weight-bold text-primary">发现问题</h6>
+                <div class="mt-2">{{ report.issues_found }}</div>
+                {% endif %}
+
+                {% if report.suggestions %}
+                <hr>
+                <h6 class="font-weight-bold text-primary">建议</h6>
+                <div class="mt-2">{{ report.suggestions }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fa fa-check"></i> 审批意见
+                </h6>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('report.review', report_id=report.id) }}">
+                    <div class="form-group">
+                        <label class="form-label">审批意见</label>
+                        <textarea name="comments" class="form-control" rows="4" 
+                                  placeholder="请输入审批意见..."></textarea>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button type="submit" name="action" value="approve" class="btn btn-success btn-block mb-2">
+                            <i class="fa fa-check"></i> 审批通过
+                        </button>
+                        <button type="submit" name="action" value="reject" class="btn btn-danger btn-block">
+                            <i class="fa fa-times"></i> 驳回
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

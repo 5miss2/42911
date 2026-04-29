@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '添加' if not lookout else '编辑' }}瞭望点 - 森林防火巡查系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h1 class="h3 mb-0 text-gray-800">
+            {{ '添加' if not lookout else '编辑' }}瞭望点
+        </h1>
+        <p class="text-muted">
+            {{ '添加新的瞭望点信息' if not lookout else '编辑现有瞭望点信息' }}
+        </p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fa fa-eye"></i> 瞭望点信息
+                </h6>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('lookout.add' if not lookout else 'lookout.edit', lookout_id=lookout.id if lookout else None) }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.name.label(class="form-label") }}
+                                {{ form.name(class="form-control", placeholder="请输入瞭望点名称") }}
+                                {% if form.name.errors %}
+                                    {% for error in form.name.errors %}
+                                        <small class="text-danger">{{ error }}</small>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.code.label(class="form-label") }}
+                                {{ form.code(class="form-control", placeholder="请输入瞭望点编号") }}
+                                {% if form.code.errors %}
+                                    {% for error in form.code.errors %}
+                                        <small class="text-danger">{{ error }}</small>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.latitude.label(class="form-label") }}
+                                {{ form.latitude(class="form-control", placeholder="例如: 39.9042") }}
+                                <small class="text-muted">可选，用于定位</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.longitude.label(class="form-label") }}
+                                {{ form.longitude(class="form-control", placeholder="例如: 116.4074") }}
+                                <small class="text-muted">可选，用于定位</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.description.label(class="form-label") }}
+                        {{ form.description(class="form-control", rows=4, placeholder="请输入瞭望点描述信息") }}
+                    </div>
+                    
+                    <div class="form-group form-check">
+                        {{ form.is_active(class="form-check-input") }}
+                        {{ form.is_active.label(class="form-check-label") }}
+                    </div>
+                    
+                    <div class="action-buttons">
+                        {{ form.submit(class="btn btn-primary") }}
+                        <a href="{{ url_for('lookout.list') }}" class="btn btn-secondary">
+                            <i class="fa fa-arrow-left"></i> 返回
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

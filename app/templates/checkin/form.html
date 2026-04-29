@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}定点打卡 - 森林防火巡查系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h1 class="h3 mb-0 text-gray-800">定点打卡</h1>
+        <p class="text-muted">记录您的巡查打卡</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fa fa-map-marker"></i> 打卡信息
+                </h6>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('checkin.add') }}" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="form-group">
+                        {{ form.lookout_id.label(class="form-label") }}
+                        {{ form.lookout_id(class="form-control") }}
+                        {% if form.lookout_id.errors %}
+                            {% for error in form.lookout_id.errors %}
+                                <small class="text-danger">{{ error }}</small>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.route_id.label(class="form-label") }}
+                        {{ form.route_id(class="form-control") }}
+                        <small class="text-muted">可选，选择当前巡查的路线</small>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.latitude.label(class="form-label") }}
+                                {{ form.latitude(class="form-control", placeholder="例如: 39.9042") }}
+                                <small class="text-muted">可选，当前位置纬度</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.longitude.label(class="form-label") }}
+                                {{ form.longitude(class="form-control", placeholder="例如: 116.4074") }}
+                                <small class="text-muted">可选，当前位置经度</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.photo.label(class="form-label") }}
+                        {{ form.photo(class="form-control-file") }}
+                        <small class="text-muted">可选，上传现场照片（支持 jpg, png, gif 格式）</small>
+                        {% if form.photo.errors %}
+                            {% for error in form.photo.errors %}
+                                <small class="text-danger">{{ error }}</small>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.remarks.label(class="form-label") }}
+                        {{ form.remarks(class="form-control", rows=3, placeholder="请输入打卡备注信息") }}
+                    </div>
+                    
+                    <div class="action-buttons">
+                        {{ form.submit(class="btn btn-primary") }}
+                        <a href="{{ url_for('checkin.list') }}" class="btn btn-secondary">
+                            <i class="fa fa-arrow-left"></i> 返回
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

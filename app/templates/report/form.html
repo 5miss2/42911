@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '创建报告' if not report else '编辑报告' }} - 森林防火巡查系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h1 class="h3 mb-0 text-gray-800">
+            {{ '创建报告' if not report else '编辑报告' }}
+        </h1>
+        <p class="text-muted">
+            {{ '创建新的巡查报告' if not report else '编辑现有巡查报告' }}
+        </p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fa fa-file-text"></i> 报告信息
+                </h6>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('report.add' if not report else 'report.edit', report_id=report.id if report else None) }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="form-group">
+                        {{ form.title.label(class="form-label") }}
+                        {{ form.title(class="form-control", placeholder="请输入报告标题") }}
+                        {% if form.title.errors %}
+                            {% for error in form.title.errors %}
+                                <small class="text-danger">{{ error }}</small>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.content.label(class="form-label") }}
+                        {{ form.content(class="form-control", rows=8, placeholder="请详细描述巡查内容") }}
+                        {% if form.content.errors %}
+                            {% for error in form.content.errors %}
+                                <small class="text-danger">{{ error }}</small>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.route_id.label(class="form-label") }}
+                                {{ form.route_id(class="form-control") }}
+                                <small class="text-muted">可选，选择本次巡查的路线</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.checkin_count.label(class="form-label") }}
+                                {{ form.checkin_count(class="form-control") }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.issues_found.label(class="form-label") }}
+                        {{ form.issues_found(class="form-control", rows=4, placeholder="巡查过程中发现的问题") }}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.suggestions.label(class="form-label") }}
+                        {{ form.suggestions(class="form-control", rows=4, placeholder="针对问题的建议和改进措施") }}
+                    </div>
+                    
+                    <div class="action-buttons">
+                        {{ form.submit(class="btn btn-secondary") }}
+                        {{ form.submit_and_submit(class="btn btn-primary") }}
+                        <a href="{{ url_for('report.list') }}" class="btn btn-light">
+                            <i class="fa fa-arrow-left"></i> 返回
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
