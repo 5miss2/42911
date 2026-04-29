@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}登录 - 森林防火巡查系统{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="card login-card shadow">
+        <div class="card-body">
+            <h3 class="text-center mb-4">
+                <i class="fa fa-tree text-success"></i> 森林防火巡查系统
+            </h3>
+            <h5 class="text-center text-muted mb-4">请登录您的账户</h5>
+            
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                {{ form.hidden_tag() }}
+                
+                <div class="form-group">
+                    {{ form.username.label(class="form-label") }}
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fa fa-user"></i></span>
+                        </div>
+                        {{ form.username(class="form-control", placeholder="请输入用户名") }}
+                    </div>
+                    {% if form.username.errors %}
+                        {% for error in form.username.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.password.label(class="form-label") }}
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fa fa-lock"></i></span>
+                        </div>
+                        {{ form.password(class="form-control", placeholder="请输入密码") }}
+                    </div>
+                    {% if form.password.errors %}
+                        {% for error in form.password.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group form-check">
+                    {{ form.remember_me(class="form-check-input") }}
+                    {{ form.remember_me.label(class="form-check-label") }}
+                </div>
+                
+                {{ form.submit(class="btn btn-primary btn-block") }}
+            </form>
+            
+            <hr>
+            
+            <div class="text-center">
+                <p class="text-muted mb-0">还没有账户？</p>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-link">立即注册</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

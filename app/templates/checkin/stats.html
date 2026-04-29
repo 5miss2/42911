@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}打卡统计 - 森林防火巡查系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h3 mb-0 text-gray-800">打卡统计</h1>
+        <p class="text-muted">查看您的打卡统计信息</p>
+    </div>
+    <div class="col-md-4 text-right">
+        <a href="{{ url_for('checkin.list') }}" class="btn btn-secondary">
+            <i class="fa fa-arrow-left"></i> 返回
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            总打卡次数
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fa fa-calendar-check-o fa-2x text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            有效打卡
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ valid_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fa fa-check-circle fa-2x text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card border-left-danger shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                            无效打卡
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ invalid_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fa fa-times-circle fa-2x text-danger"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            有效率
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {% if total_count > 0 %}
+                            {{ ((valid_count / total_count) * 100)|round(1) }}%
+                            {% else %}
+                            0%
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fa fa-percent fa-2x text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fa fa-filter"></i> 筛选条件
+                </h6>
+            </div>
+            <div class="card-body">
+                <form method="GET" action="{{ url_for('checkin.stats') }}" class="form-inline">
+                    <div class="form-group mr-4">
+                        <label class="mr-2">开始日期:</label>
+                        <input type="date" name="start_date" value="{{ start_date or '' }}" class="form-control">
+                    </div>
+                    <div class="form-group mr-4">
+                        <label class="mr-2">结束日期:</label>
+                        <input type="date" name="end_date" value="{{ end_date or '' }}" class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-search"></i> 查询
+                    </button>
+                    <a href="{{ url_for('checkin.stats') }}" class="btn btn-secondary ml-2">
+                        <i class="fa fa-refresh"></i> 重置
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-lg-6">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fa fa-calendar"></i> 每日打卡统计
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if daily_stats %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>日期</th>
+                                <th>打卡次数</th>
+                                <th>有效次数</th>
+                                <th>有效率</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for date, stats in daily_stats.items() %}
+                            <tr>
+                                <td>{{ date }}</td>
+                                <td>{{ stats.count }}</td>
+                                <td>{{ stats.valid }}</td>
+                                <td>{{ ((stats.valid / stats.count) * 100)|round(1) }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无打卡统计数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fa fa-bar-chart"></i> 月度打卡统计
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if monthly_stats %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>月份</th>
+                                <th>打卡次数</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for month, count in monthly_stats.items()|sort(reverse=True) %}
+                            <tr>
+                                <td>{{ month }}</td>
+                                <td>{{ count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无月度统计数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

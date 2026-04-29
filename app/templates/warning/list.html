@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}火险预警 - 森林防火巡查系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h3 mb-0 text-gray-800">火险预警</h1>
+        <p class="text-muted">管理所有火险预警信息</p>
+    </div>
+    {% if current_user.is_admin() %}
+    <div class="col-md-4 text-right">
+        <a href="{{ url_for('warning.add') }}" class="btn btn-primary">
+            <i class="fa fa-plus"></i> 发布预警
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('warning.list') }}" class="filter-form">
+            <div class="form-row align-items-center">
+                <div class="col-auto">
+                    <label class="sr-only" for="level_filter">级别筛选</label>
+                    <select class="form-control" id="level_filter" name="level">
+                        {% for value, label in levels %}
+                        <option value="{{ value }}" {% if level_filter == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-filter"></i> 筛选
+                    </button>
+                    <a href="{{ url_for('warning.list') }}" class="btn btn-secondary">
+                        <i class="fa fa-refresh"></i> 重置
+                    </a>
+                </div>
+            </div>
+        </form>
+
+        {% if warnings %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="thead-light">
+                    <tr>
+                        <th>标题</th>
+                        <th>发布人</th>
+                        <th>影响区域</th>
+                        <th>级别</th>
+                        <th>状态</th>
+                        <th>发布时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for warning in warnings %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('warning.detail', warning_id=warning.id) }}">
+                                {{ warning.title[:40] }}{% if warning.title|length > 40 %}...{% endif %}
+                            </a>
+                        </td>
+                        <td>{{ warning.user.real_name or warning.user.username if warning.user else '系统' }}</td>
+                        <td>{{ warning.area or '-' }}</td>
+                        <td>
+                            <span class="badge badge-{{ warning.get_level_class() }}">
+                                {{ warning.get_level_text() }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if warning.is_active %}
+                            <span class="badge badge-success">活动中</span>
+                            {% else %}
+                            <span class="badge badge-secondary">已解除</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ warning.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            <a href="{{ url_for('warning.detail', warning_id=warning.id) }}" class="btn btn-sm btn-info">
+                                <i class="fa fa-eye"></i> 详情
+                            </a>
+                            {% if current_user.is_admin() %}
+                            <a href="{{ url_for('warning.edit', warning_id=warning.id) }}" class="btn btn-sm btn-primary">
+                                <i class="fa fa-edit"></i> 编辑
+                            </a>
+                            <form action="{{ url_for('warning.toggle', warning_id=warning.id) }}" method="POST" style="display:inline;">
+                                <button type="submit" class="btn btn-sm {{ 'btn-secondary' if warning.is_active else 'btn-success' }}">
+                                    <i class="fa {{ 'fa-ban' if warning.is_active else 'fa-check' }}"></i> 
+                                    {{ '解除' if warning.is_active else '激活' }}
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if pagination and pagination.pages > 1 %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('warning.list', page=pagination.prev_num, level=level_filter) }}">
+                        上一页
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">上一页</span>
+                </li>
+                {% endif %}
+                
+                {% for page_num in pagination.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('warning.list', page=page_num, level=level_filter) }}">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('warning.list', page=pagination.next_num, level=level_filter) }}">
+                        下一页
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">下一页</span>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fa fa-bell fa-5x text-muted mb-3"></i>
+            <p class="text-muted">暂无火险预警</p>
+            {% if current_user.is_admin() %}
+            <a href="{{ url_for('warning.add') }}" class="btn btn-primary">
+                <i class="fa fa-plus"></i> 发布第一条预警
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

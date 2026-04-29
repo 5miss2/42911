@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}注册 - 森林防火巡查系统{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="card login-card shadow">
+        <div class="card-body">
+            <h3 class="text-center mb-4">
+                <i class="fa fa-user-plus text-success"></i> 用户注册
+            </h3>
+            
+            <form method="POST" action="{{ url_for('auth.register') }}">
+                {{ form.hidden_tag() }}
+                
+                <div class="form-group">
+                    {{ form.username.label(class="form-label") }}
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fa fa-user"></i></span>
+                        </div>
+                        {{ form.username(class="form-control", placeholder="请输入用户名") }}
+                    </div>
+                    {% if form.username.errors %}
+                        {% for error in form.username.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.password.label(class="form-label") }}
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fa fa-lock"></i></span>
+                        </div>
+                        {{ form.password(class="form-control", placeholder="请输入密码") }}
+                    </div>
+                    {% if form.password.errors %}
+                        {% for error in form.password.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.password2.label(class="form-label") }}
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fa fa-lock"></i></span>
+                        </div>
+                        {{ form.password2(class="form-control", placeholder="请再次输入密码") }}
+                    </div>
+                    {% if form.password2.errors %}
+                        {% for error in form.password2.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.real_name.label(class="form-label") }}
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fa fa-id-card"></i></span>
+                        </div>
+                        {{ form.real_name(class="form-control", placeholder="请输入真实姓名") }}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    {{ form.phone.label(class="form-label") }}
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fa fa-phone"></i></span>
+                        </div>
+                        {{ form.phone(class="form-control", placeholder="请输入电话号码") }}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    {{ form.email.label(class="form-label") }}
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fa fa-envelope"></i></span>
+                        </div>
+                        {{ form.email(class="form-control", placeholder="请输入邮箱地址") }}
+                    </div>
+                    {% if form.email.errors %}
+                        {% for error in form.email.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                {{ form.submit(class="btn btn-primary btn-block") }}
+            </form>
+            
+            <hr>
+            
+            <div class="text-center">
+                <p class="text-muted mb-0">已有账户？</p>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-link">立即登录</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
