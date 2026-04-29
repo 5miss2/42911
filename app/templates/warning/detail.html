@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}预警详情 - 森林防火巡查系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h3 mb-0 text-gray-800">预警详情</h1>
+        <p class="text-muted">查看预警详细信息</p>
+    </div>
+    <div class="col-md-4 text-right">
+        <a href="{{ url_for('warning.list') }}" class="btn btn-secondary">
+            <i class="fa fa-arrow-left"></i> 返回列表
+        </a>
+        {% if current_user.is_admin() %}
+        <a href="{{ url_for('warning.edit', warning_id=warning.id) }}" class="btn btn-primary">
+            <i class="fa fa-edit"></i> 编辑
+        </a>
+        <form action="{{ url_for('warning.toggle', warning_id=warning.id) }}" method="POST" style="display:inline;">
+            <button type="submit" class="btn {{ 'btn-secondary' if warning.is_active else 'btn-success' }}">
+                <i class="fa {{ 'fa-ban' if warning.is_active else 'fa-check' }}"></i> 
+                {{ '解除预警' if warning.is_active else '激活预警' }}
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fa fa-info-circle"></i> 预警信息
+                </h6>
+            </div>
+            <div class="card-body detail-view">
+                <div class="row">
+                    <div class="col-sm-4 label">标题</div>
+                    <div class="col-sm-8 value">{{ warning.title }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 label">发布人</div>
+                    <div class="col-sm-8 value">
+                        {{ warning.user.real_name or warning.user.username if warning.user else '系统' }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 label">预警级别</div>
+                    <div class="col-sm-8 value">
+                        <span class="badge badge-{{ warning.get_level_class() }}">
+                            {{ warning.get_level_text() }}
+                        </span>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 label">状态</div>
+                    <div class="col-sm-8 value">
+                        {% if warning.is_active %}
+                        <span class="badge badge-success">活动中</span>
+                        {% else %}
+                        <span class="badge badge-secondary">已解除</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 label">影响区域</div>
+                    <div class="col-sm-8 value">{{ warning.area or '-' }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 label">纬度</div>
+                    <div class="col-sm-8 value">{{ warning.latitude or '-' }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 label">经度</div>
+                    <div class="col-sm-8 value">{{ warning.longitude or '-' }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 label">发布时间</div>
+                    <div class="col-sm-8 value">{{ warning.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 label">更新时间</div>
+                    <div class="col-sm-8 value">{{ warning.updated_at.strftime('%Y-%m-%d %H:%M:%S') if warning.updated_at else '-' }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 label">描述</div>
+                    <div class="col-sm-8 value">{{ warning.description or '-' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

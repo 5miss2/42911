@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}瞭望点管理 - 森林防火巡查系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h3 mb-0 text-gray-800">瞭望点管理</h1>
+        <p class="text-muted">管理所有瞭望点信息</p>
+    </div>
+    {% if current_user.is_admin() %}
+    <div class="col-md-4 text-right">
+        <a href="{{ url_for('lookout.add') }}" class="btn btn-primary">
+            <i class="fa fa-plus"></i> 添加瞭望点
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        {% if lookouts %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="thead-light">
+                    <tr>
+                        <th>编号</th>
+                        <th>名称</th>
+                        <th>纬度</th>
+                        <th>经度</th>
+                        <th>状态</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lookout in lookouts %}
+                    <tr>
+                        <td>{{ lookout.code }}</td>
+                        <td>
+                            <a href="{{ url_for('lookout.detail', lookout_id=lookout.id) }}">
+                                {{ lookout.name }}
+                            </a>
+                        </td>
+                        <td>{{ lookout.latitude or '-' }}</td>
+                        <td>{{ lookout.longitude or '-' }}</td>
+                        <td>
+                            {% if lookout.is_active %}
+                            <span class="badge badge-success">激活</span>
+                            {% else %}
+                            <span class="badge badge-secondary">停用</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ lookout.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <a href="{{ url_for('lookout.detail', lookout_id=lookout.id) }}" class="btn btn-sm btn-info">
+                                <i class="fa fa-eye"></i> 查看
+                            </a>
+                            {% if current_user.is_admin() %}
+                            <a href="{{ url_for('lookout.edit', lookout_id=lookout.id) }}" class="btn btn-sm btn-primary">
+                                <i class="fa fa-edit"></i> 编辑
+                            </a>
+                            <form action="{{ url_for('lookout.toggle', lookout_id=lookout.id) }}" method="POST" style="display:inline;">
+                                <button type="submit" class="btn btn-sm {{ 'btn-warning' if lookout.is_active else 'btn-success' }}">
+                                    <i class="fa {{ 'fa-ban' if lookout.is_active else 'fa-check' }}"></i> 
+                                    {{ '停用' if lookout.is_active else '激活' }}
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if pagination and pagination.pages > 1 %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('lookout.list', page=pagination.prev_num) }}">
+                        上一页
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">上一页</span>
+                </li>
+                {% endif %}
+                
+                {% for page_num in pagination.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('lookout.list', page=page_num) }}">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('lookout.list', page=pagination.next_num) }}">
+                        下一页
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">下一页</span>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fa fa-eye fa-5x text-muted mb-3"></i>
+            <p class="text-muted">暂无瞭望点数据</p>
+            {% if current_user.is_admin() %}
+            <a href="{{ url_for('lookout.add') }}" class="btn btn-primary">
+                <i class="fa fa-plus"></i> 添加第一个瞭望点
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
