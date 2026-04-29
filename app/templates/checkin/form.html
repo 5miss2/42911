@@ -73,6 +73,9 @@
                     
                     <div class="action-buttons">
                         {{ form.submit(class="btn btn-primary") }}
+                        <a href="{{ url_for('checkin.route_checkin') }}" class="btn btn-info">
+                            <i class="fa fa-route"></i> 路线打卡
+                        </a>
                         <a href="{{ url_for('checkin.list') }}" class="btn btn-secondary">
                             <i class="fa fa-arrow-left"></i> 返回
                         </a>

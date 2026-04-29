@@ -52,6 +52,10 @@ class CheckinForm(FlaskForm):
     remarks = TextAreaField('备注', validators=[Optional()])
     submit = SubmitField('打卡')
 
+class RouteCheckinForm(FlaskForm):
+    route_id = SelectField('选择巡查路线', coerce=int, validators=[DataRequired()])
+    submit = SubmitField('开始路线打卡')
+
 class FireReportForm(FlaskForm):
     title = StringField('火情标题', validators=[DataRequired(), Length(1, 200)])
     description = TextAreaField('火情描述', validators=[DataRequired()])

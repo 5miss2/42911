@@ -21,6 +21,9 @@
             <div class="card-header py-3">
                 <h6 class="m-0 font-weight-bold text-primary">
                     <i class="fa fa-info-circle"></i> 基本信息
+                    {% if not record.is_valid %}
+                    <span class="badge badge-danger ml-2">无效</span>
+                    {% endif %}
                 </h6>
             </div>
             <div class="card-body detail-view">
@@ -60,6 +63,30 @@
                     <div class="col-sm-4 label">经度</div>
                     <div class="col-sm-8 value">{{ record.longitude or '-' }}</div>
                 </div>
+                <div class="row">
+                    <div class="col-sm-4 label">距离</div>
+                    <div class="col-sm-8 value">
+                        {% if record.distance %}
+                        {{ int(record.distance) }} 米
+                        {% else %}
+                        <span class="text-muted">-</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 label">有效性</div>
+                    <div class="col-sm-8 value">
+                        <span class="badge badge-{{ 'success' if record.is_valid else 'danger' }}">
+                            {{ '有效' if record.is_valid else '无效' }}
+                        </span>
+                    </div>
+                </div>
+                {% if record.valid_reason %}
+                <div class="row">
+                    <div class="col-sm-4 label">无效原因</div>
+                    <div class="col-sm-8 value text-danger">{{ record.valid_reason }}</div>
+                </div>
+                {% endif %}
                 <div class="row">
                     <div class="col-sm-4 label">备注</div>
                     <div class="col-sm-8 value">{{ record.remarks or '-' }}</div>

@@ -97,14 +97,23 @@ class CheckinRecord(db.Model):
     checkin_time = db.Column(db.DateTime, default=datetime.utcnow)
     latitude = db.Column(db.Float)
     longitude = db.Column(db.Float)
+    distance = db.Column(db.Float)
     photo_path = db.Column(db.String(255))
     remarks = db.Column(db.Text)
+    is_valid = db.Column(db.Boolean, default=True)
+    valid_reason = db.Column(db.String(255))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     user = db.relationship('User', backref='checkin_records')
 
     def __repr__(self):
         return f'<CheckinRecord {self.id}>'
+
+    def get_valid_status(self):
+        if self.is_valid:
+            return ('success', '有效')
+        else:
+            return ('danger', '无效')
 
 class FireReport(db.Model):
     STATUS_PENDING = 'pending'
