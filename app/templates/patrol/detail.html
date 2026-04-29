@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}巡查路线详情 - 森林防火巡查系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h3 mb-0 text-gray-800">巡查路线详情</h1>
+        <p class="text-muted">查看巡查路线详细信息</p>
+    </div>
+    <div class="col-md-4 text-right">
+        <a href="{{ url_for('patrol.list') }}" class="btn btn-secondary">
+            <i class="fa fa-arrow-left"></i> 返回列表
+        </a>
+        {% if current_user.is_admin() %}
+        <a href="{{ url_for('patrol.edit', route_id=route.id) }}" class="btn btn-primary">
+            <i class="fa fa-edit"></i> 编辑
+        </a>
+        <a href="{{ url_for('patrol.manage_lookouts', route_id=route.id) }}" class="btn btn-warning">
+            <i class="fa fa-list"></i> 管理瞭望点
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fa fa-route"></i> 基本信息
+                </h6>
+            </div>
+            <div class="card-body detail-view">
+                <div class="row">
+                    <div class="col-sm-4 label">路线名称</div>
+                    <div class="col-sm-8 value">{{ route.name }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 label">路线编号</div>
+                    <div class="col-sm-8 value">{{ route.code }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 label">预计时长</div>
+                    <div class="col-sm-8 value">
+                        {% if route.estimated_duration %}
+                        {{ route.estimated_duration }} 分钟
+                        {% else %}
+                        <span class="text-muted">-</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 label">瞭望点数</div>
+                    <div class="col-sm-8 value">{{ route.lookouts|length }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 label">状态</div>
+                    <div class="col-sm-8 value">
+                        {% if route.is_active %}
+                        <span class="badge badge-success">激活</span>
+                        {% else %}
+                        <span class="badge badge-secondary">停用</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 label">创建时间</div>
+                    <div class="col-sm-8 value">{{ route.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 label">描述</div>
+                    <div class="col-sm-8 value">{{ route.description or '-' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fa fa-eye"></i> 包含的瞭望点
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if lookouts %}
+                <div class="list-group">
+                    {% for lookout in lookouts %}
+                    <a href="{{ url_for('lookout.detail', lookout_id=lookout.id) }}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ lookout.name }}</h6>
+                            <small>{{ lookout.code }}</small>
+                        </div>
+                        {% if lookout.latitude and lookout.longitude %}
+                        <small class="text-muted">位置: {{ lookout.latitude }}, {{ lookout.longitude }}</small>
+                        {% endif %}
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂未添加瞭望点</p>
+                {% if current_user.is_admin() %}
+                <div class="text-center">
+                    <a href="{{ url_for('patrol.manage_lookouts', route_id=route.id) }}" class="btn btn-sm btn-primary">
+                        <i class="fa fa-plus"></i> 添加瞭望点
+                    </a>
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-lg-12">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fa fa-check-circle"></i> 最近打卡记录
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if recent_checkins %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>打卡人</th>
+                                <th>瞭望点</th>
+                                <th>打卡时间</th>
+                                <th>位置</th>
+                                <th>备注</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in recent_checkins %}
+                            <tr>
+                                <td>{{ record.user.real_name or record.user.username }}</td>
+                                <td>{{ record.lookout_point.name }}</td>
+                                <td>{{ record.checkin_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    {% if record.latitude and record.longitude %}
+                                    {{ record.latitude }}, {{ record.longitude }}
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ record.remarks or '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无打卡记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

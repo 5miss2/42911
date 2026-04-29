@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}打卡记录 - 森林防火巡查系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h3 mb-0 text-gray-800">打卡记录</h1>
+        <p class="text-muted">查看所有打卡记录</p>
+    </div>
+    <div class="col-md-4 text-right">
+        <a href="{{ url_for('checkin.add') }}" class="btn btn-primary">
+            <i class="fa fa-plus"></i> 定点打卡
+        </a>
+        <a href="{{ url_for('checkin.today') }}" class="btn btn-info">
+            <i class="fa fa-calendar-check-o"></i> 今日打卡
+        </a>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        {% if records %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="thead-light">
+                    <tr>
+                        <th>打卡人</th>
+                        <th>瞭望点</th>
+                        <th>巡查路线</th>
+                        <th>打卡时间</th>
+                        <th>位置</th>
+                        <th>照片</th>
+                        <th>备注</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ record.user.real_name or record.user.username }}</td>
+                        <td>{{ record.lookout_point.name }}</td>
+                        <td>
+                            {% if record.patrol_route %}
+                            {{ record.patrol_route.name }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ record.checkin_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            {% if record.latitude and record.longitude %}
+                            {{ record.latitude }}, {{ record.longitude }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if record.photo_path %}
+                            <span class="badge badge-success">有</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if record.remarks %}
+                            {{ record.remarks[:30] }}{% if record.remarks|length > 30 %}...{% endif %}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('checkin.detail', record_id=record.id) }}" class="btn btn-sm btn-info">
+                                <i class="fa fa-eye"></i> 详情
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if pagination and pagination.pages > 1 %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('checkin.list', page=pagination.prev_num) }}">
+                        上一页
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">上一页</span>
+                </li>
+                {% endif %}
+                
+                {% for page_num in pagination.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('checkin.list', page=page_num) }}">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('checkin.list', page=pagination.next_num) }}">
+                        下一页
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">下一页</span>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fa fa-check-circle fa-5x text-muted mb-3"></i>
+            <p class="text-muted">暂无打卡记录</p>
+            <a href="{{ url_for('checkin.add') }}" class="btn btn-primary">
+                <i class="fa fa-plus"></i> 开始打卡
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '发布预警' if not warning else '编辑预警' }} - 森林防火巡查系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h1 class="h3 mb-0 text-gray-800">
+            {{ '发布预警' if not warning else '编辑预警' }}
+        </h1>
+        <p class="text-muted">
+            {{ '发布新的火险预警' if not warning else '编辑现有预警信息' }}
+        </p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fa fa-bell"></i> 预警信息
+                </h6>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('warning.add' if not warning else 'warning.edit', warning_id=warning.id if warning else None) }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="form-group">
+                        {{ form.title.label(class="form-label") }}
+                        {{ form.title(class="form-control", placeholder="请输入预警标题") }}
+                        {% if form.title.errors %}
+                            {% for error in form.title.errors %}
+                                <small class="text-danger">{{ error }}</small>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.description.label(class="form-label") }}
+                        {{ form.description(class="form-control", rows=5, placeholder="请详细描述预警内容") }}
+                        {% if form.description.errors %}
+                            {% for error in form.description.errors %}
+                                <small class="text-danger">{{ error }}</small>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.level.label(class="form-label") }}
+                        {{ form.level(class="form-control") }}
+                        {% if form.level.errors %}
+                            {% for error in form.level.errors %}
+                                <small class="text-danger">{{ error }}</small>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.area.label(class="form-label") }}
+                        {{ form.area(class="form-control", placeholder="请输入影响区域") }}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.latitude.label(class="form-label") }}
+                                {{ form.latitude(class="form-control", placeholder="例如: 39.9042") }}
+                                <small class="text-muted">可选，预警位置纬度</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.longitude.label(class="form-label") }}
+                                {{ form.longitude(class="form-control", placeholder="例如: 116.4074") }}
+                                <small class="text-muted">可选，预警位置经度</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        {{ form.submit(class="btn btn-primary") }}
+                        <a href="{{ url_for('warning.list') }}" class="btn btn-secondary">
+                            <i class="fa fa-arrow-left"></i> 返回
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
