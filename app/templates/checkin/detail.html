@@ -67,7 +67,7 @@
                     <div class="col-sm-4 label">距离</div>
                     <div class="col-sm-8 value">
                         {% if record.distance %}
-                        {{ int(record.distance) }} 米
+                        {{ record.distance|round|int }} 米
                         {% else %}
                         <span class="text-muted">-</span>
                         {% endif %}

@@ -2,7 +2,7 @@ from flask import render_template, redirect, url_for, flash, request
 from flask_login import login_required
 from app import db
 from app.patrol import patrol
-from app.models import PatrolRoute, LookoutPoint
+from app.models import PatrolRoute, LookoutPoint, CheckinRecord
 from app.forms import PatrolRouteForm
 from app.auth import admin_required
 

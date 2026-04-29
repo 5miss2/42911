@@ -160,6 +160,8 @@ def route_checkin():
     current_lookout = None
     next_lookout = None
     completed_lookouts = []
+    completed_lookout_objects = []
+    route_progress = None
     
     if 'route_checkin' in session:
         route_id = session['route_checkin']['route_id']
@@ -173,6 +175,7 @@ def route_checkin():
                 next_lookout = lookouts[current_index + 1]
         
         completed_lookouts = session['route_checkin']['completed_lookouts']
+        completed_lookout_objects = [LookoutPoint.query.get(lid) for lid in completed_lookouts if LookoutPoint.query.get(lid)]
         
         if request.method == 'POST' and 'checkin' in request.form:
             lookout_id = int(request.form['lookout_id'])
@@ -247,7 +250,6 @@ def route_checkin():
         flash(f'已进入路线打卡模式：{route.name}', 'success')
         return redirect(url_for('checkin.route_checkin'))
     
-    route_progress = None
     if 'route_checkin' in session:
         route_id = session['route_checkin']['route_id']
         route = PatrolRoute.query.get(route_id)
@@ -260,6 +262,7 @@ def route_checkin():
                          current_lookout=current_lookout,
                          next_lookout=next_lookout,
                          completed_lookouts=completed_lookouts,
+                         completed_lookout_objects=completed_lookout_objects,
                          route_progress=route_progress,
                          title='路线打卡')
 
